@@ -1,7 +1,7 @@
 project:
-  name: sunrise_afe_i2c
+  name: afe_i2c
   description: |
-    Project Sunrise — AFE + I2C peripheral subsystem.
+    hdl_project — AFE + I2C peripheral subsystem.
     Subset of the full wearable: MAX86178 PPG/ECG AFE on SPI0 plus four I2C
     peripherals (BMP390 baro, OPT4001 ALS, MAX30208 skin-temp, DRV2605L haptic).
     Powered from 1.8V (digital I/O) and 3.3V (AFE analog).

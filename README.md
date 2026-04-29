@@ -1,4 +1,4 @@
-# SunriseHDL
+# hdl_project
 
 > Schematic-as-code language for PCB design — declare your circuit in YAML, get production-ready KiCad and Altium Designer artifacts with **automatically derived design rules** from IPC standards.
 
@@ -10,9 +10,9 @@
 
 ## Why
 
-Hardware engineers describe circuits twice: once in informal block diagrams, once in graphical schematic editors. Existing schematic-as-code tools (SKiDL, atopile, JITX) handle the netlist but **leave design rules, layer stackup, and Altium project files as manual steps**. SunriseHDL closes that gap.
+Hardware engineers describe circuits twice: once in informal block diagrams, once in graphical schematic editors. Existing schematic-as-code tools (SKiDL, atopile, JITX) handle the netlist but **leave design rules, layer stackup, and Altium project files as manual steps**. hdl_project closes that gap.
 
-You write a single YAML file with your components, nets, requirements, and target stackup. SunriseHDL produces:
+You write a single YAML file with your components, nets, requirements, and target stackup. hdl_project produces:
 
 - **KiCad** — s-expression netlist + `.kicad_pro` with computed design rules
 - **Altium Designer** — `.PrjPcb` project, `.OutJob` output job, Protel `.NET` netlist, and DelphiScript files that build `.RUL` design rules and layer stackup via the official Altium API
@@ -23,30 +23,30 @@ You write a single YAML file with your components, nets, requirements, and targe
 ## Quick start
 
 ```bash
-git clone https://github.com/efe-edgeai/sunrisehdl
-cd sunrisehdl
+git clone https://github.com/efe-edgeai/hdl_project
+cd hdl_project
 pip install -e .
 
 # Compile the included example
-python -m sunrisehdl sunrisehdl/examples/sunrise_afe_i2c.yaml ./build
+python -m hdl_project hdl_project/examples/afe_i2c.yaml ./build
 
 # 11 artifacts generated:
-# build/sunrise_afe_i2c.PrjPcb            ← open in Altium Designer
-# build/sunrise_afe_i2c.OutJob            ← Gerber/BOM/STEP/DRC outputs
-# build/build_rules_sunrise_afe_i2c.pas   ← run inside Altium → creates .RUL
-# build/build_stackup_sunrise_afe_i2c.pas ← run inside Altium → sets layer stackup
-# build/sunrise_afe_i2c.NET               ← Altium-importable netlist
-# build/sunrise_afe_i2c.kicad_pro         ← KiCad project with rules
-# build/sunrise_afe_i2c.net               ← KiCad s-expression netlist
-# build/sunrise_afe_i2c_BOM.csv           ← production BOM
-# build/sunrise_afe_i2c_rules.json        ← machine-readable rule provenance
-# build/sunrise_afe_i2c_rules.md          ← human-readable rule report
-# build/sunrise_afe_i2c_traceability.md   ← requirements traceability
+# build/afe_i2c.PrjPcb            ← open in Altium Designer
+# build/afe_i2c.OutJob            ← Gerber/BOM/STEP/DRC outputs
+# build/build_rules_afe_i2c.pas   ← run inside Altium → creates .RUL
+# build/build_stackup_afe_i2c.pas ← run inside Altium → sets layer stackup
+# build/afe_i2c.NET               ← Altium-importable netlist
+# build/afe_i2c.kicad_pro         ← KiCad project with rules
+# build/afe_i2c.net               ← KiCad s-expression netlist
+# build/afe_i2c_BOM.csv           ← production BOM
+# build/afe_i2c_rules.json        ← machine-readable rule provenance
+# build/afe_i2c_rules.md          ← human-readable rule report
+# build/afe_i2c_traceability.md   ← requirements traceability
 ```
 
 ## Example
 
-A minimal SunriseHDL design:
+A minimal hdl_project design:
 
 ```yaml
 project:
@@ -89,14 +89,14 @@ nets:
 Compile it:
 
 ```bash
-sunrisehdl my_board.yaml ./build
+hdl_project my_board.yaml ./build
 ```
 
 The compiler runs ERC, derives clearance/width/impedance rules from IPC standards using the declared current and voltage levels, and writes all output formats.
 
 ## How it works
 
-SunriseHDL is a **5-layer pipeline**:
+hdl_project is a **5-layer pipeline**:
 
 ```
 ┌─────────────────────────────────────────────────────────────────┐
@@ -157,16 +157,16 @@ This is the IEC 62304 / FDA audit trail — each numeric value traces back to ei
 
 ### Altium integration via DelphiScript
 
-Altium's `.RUL` and `.PcbStackup` files are OLE binaries — not directly writable. SunriseHDL solves this by emitting **DelphiScript** that uses the official Altium PCB API:
+Altium's `.RUL` and `.PcbStackup` files are OLE binaries — not directly writable. hdl_project solves this by emitting **DelphiScript** that uses the official Altium PCB API:
 
 ```pascal
-// Auto-generated from sunrise_afe_i2c.yaml
+// Auto-generated from afe_i2c.yaml
 Procedure GenerateAllRules;
 Begin
     PCBServer.PreProcess;
 
     // -- Rule: width_3V3_A (type=width) --
-    //    Auto-derived: 0.127mm (formula in sunrise_afe_i2c_rules.json)
+    //    Auto-derived: 0.127mm (formula in afe_i2c_rules.json)
     Rule := PCBServer.PCBRuleFactory(eRule_Width);
     Rule.Name := 'width_3V3_A';
     Rule.Scope1Expression := 'InNet(''+3V3_A'')';
@@ -200,7 +200,7 @@ The user runs `File > Run Script...` once in Altium and all rules + stackup are 
 
 ## Pin types
 
-SunriseHDL enforces 11 strict pin types for ERC:
+hdl_project enforces 11 strict pin types for ERC:
 
 | Type | Use case |
 |---|---|
@@ -230,8 +230,8 @@ The Saturn formula tests validate against primary sources (Brooks/Adam fusing pa
 ## Project structure
 
 ```
-sunrisehdl/
-├── sunrisehdl/                # Main package
+hdl_project/
+├── hdl_project/                # Main package
 │   ├── __init__.py            # Public API + build() driver
 │   ├── __main__.py            # CLI entry point
 │   ├── core/
@@ -242,8 +242,8 @@ sunrisehdl/
 │   ├── emitters/
 │   │   └── altium.py          # PrjPcb, OutJob, DelphiScript, KiCad
 │   └── examples/
-│       ├── sunrise_afe_i2c.yaml      # Real wearable subsystem
-│       └── sunrise_afe_i2c_AI.yaml   # AI-generated comparison
+│       ├── afe_i2c.yaml      # Real wearable subsystem
+│       └── afe_i2c_AI.yaml   # AI-generated comparison
 ├── tests/
 │   ├── test_saturn_calc.py    # IPC formula validation (36/37)
 │   ├── test_artifacts.py      # Generated file format validation (47/47)
@@ -260,7 +260,7 @@ sunrisehdl/
 
 ## Contributing
 
-This is research code from the EFE Edge AI Lab at Universidad del Valle (Cali, Colombia), supporting the Project Sunrise wearable biosensor R&D. Contributions, bug reports, and case studies are welcome — open an issue or pull request.
+This is research code from the EFE Edge AI Lab at Universidad del Valle (Cali, Colombia), supporting the Project wearable biosensor R&D. Contributions, bug reports, and case studies are welcome — open an issue or pull request.
 
 Areas with active development gaps:
 - Sheet symbols / multi-sheet hierarchical designs (currently single-sheet only)
@@ -271,16 +271,16 @@ Areas with active development gaps:
 
 ## Citation
 
-If you use SunriseHDL in academic work, please cite:
+If you use hdl_project in academic work, please cite:
 
 ```bibtex
-@misc{enriquez2026sunrisehdl,
+@misc{enriquez2026hdl_project,
   author = {Enr{\'\i}quez-Calpa, Edison E.},
-  title  = {{SunriseHDL}: A Code-Driven Framework for {PCB} Schematic Generation
+  title  = {{hdl_project}: A Code-Driven Framework for {PCB} Schematic Generation
             with {IPC}-Derived Design Rules and {Altium}/{KiCad} Output},
   year   = {2026},
   note   = {EFE Edge AI Lab, Universidad del Valle, Cali, Colombia},
-  url    = {https://github.com/efe-edgeai/sunrisehdl}
+  url    = {https://github.com/efe-edgeai/hdl_project}
 }
 ```
 

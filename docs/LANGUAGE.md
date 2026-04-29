@@ -1,4 +1,4 @@
-# SunriseHDL: lenguaje de abstracción schematic-as-code
+# hdl_project: lenguaje de abstracción schematic-as-code
 
 ## Principio de diseño
 
@@ -159,7 +159,7 @@ Si hay un requirement sin derive, el compilador hace warning. Si hay una regla s
 
 4. **Validable antes de compilar**: el linter YAML detecta errores de sintaxis. Un schema JSON valida estructura. Solo después se invoca el compilador a netlist.
 
-5. **Reversible**: un schematic Altium existente puede exportarse a SunriseHDL, editarse, re-importarse. Esto permite que un LLM modifique diseños existentes en lugar de generar desde cero — caso de uso mucho más realista.
+5. **Reversible**: un schematic Altium existente puede exportarse a hdl_project, editarse, re-importarse. Esto permite que un LLM modifique diseños existentes en lugar de generar desde cero — caso de uso mucho más realista.
 
 ## Lo que el lenguaje NO resuelve
 

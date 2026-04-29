@@ -1,5 +1,5 @@
 project:
-  name: sunrise_afe_i2c_AI
+  name: afe_i2c_AI
   description: |
     Wearable health sensor I2C subsystem with PPG/ECG AFE.
     nRF54L15 MCU + MAX86178 AFE (SPI) + four I2C sensors.

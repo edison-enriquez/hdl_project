@@ -27,7 +27,7 @@
 
 **Para archivos ASCII → emitir directamente el texto.**
 
-## Inventario completo de lo que SunriseHDL puede generar
+## Inventario completo de lo que hdl_project puede generar
 
 | # | Archivo de salida | Vía | Estado |
 |---|---|---|---|

@@ -1,4 +1,4 @@
-# SunriseHDL: validación honesta del lenguaje
+# hdl_project: validación honesta del lenguaje
 
 **Fecha:** 25 abril 2026
 **Status:** prototipo funcional, 1 caso de prueba real ejecutado
@@ -10,20 +10,20 @@
 ### 1.1 El compilador es ejecutable hoy
 
 ```
-$ python sunrisehdl.py sunrise_afe_i2c.yaml output
-[1/4] Parsing sunrise_afe_i2c.yaml...
+$ python hdl_project.py afe_i2c.yaml output
+[1/4] Parsing afe_i2c.yaml...
       ✓ 11 components, 16 nets, 5 requirements
 [2/4] Running ERC...
       Errors: 0, Warnings: 17
 [3/4] Emitting netlists...
-      ✓ KiCad: output/sunrise_afe_i2c.net
-      ✓ Protel: output/sunrise_afe_i2c.NET
+      ✓ KiCad: output/afe_i2c.net
+      ✓ Protel: output/afe_i2c.NET
 [4/4] Emitting traceability report...
-      ✓ Report: output/sunrise_afe_i2c_report.md
+      ✓ Report: output/afe_i2c_report.md
 ```
 
 - ~470 LOC de Python, sin dependencias además de PyYAML
-- Compila el sub-circuito real de Sunrise (11 componentes, 16 nets, 5 requirements)
+- Compila el sub-circuito real (11 componentes, 16 nets, 5 requirements)
 - Emite KiCad s-expression válido (138 líneas) y Protel `.NET` válido (191 líneas)
 - ERC encuentra problemas semánticos reales antes del import
 
@@ -128,7 +128,7 @@ Estos números son **mucho menores** que los inventados, pero son **consistentes
 
 ### 3.3 Lo que esto refuta
 
-❌ **"Una IA puede generar SunriseHDL desde un prompt"**: no sin RAG sobre datasheets reales. La generación de pin tables desde memoria del LLM tiene 64% de accuracy, lo cual es inaceptable para producción.
+❌ **"Una IA puede generar hdl_project desde un prompt"**: no sin RAG sobre datasheets reales. La generación de pin tables desde memoria del LLM tiene 64% de accuracy, lo cual es inaceptable para producción.
 ❌ **"El ERC es suficiente"**: pasa AI YAMLs con bugs serios (tipos de pines incorrectos, componentes omitidos)
 ❌ **"61% reducción de tiempo"**: imposible saber sin medirlo. Para este sub-circuito tomó ~25 min escribir el YAML correcto a mano. Un autorouter manual en Altium habría sido similar.
 
@@ -143,7 +143,7 @@ Estos números son **mucho menores** que los inventados, pero son **consistentes
 3. **ERC con 13 reglas** que detecta problemas semánticos reales
 4. **Emisores duales** KiCad + Protel `.NET` desde un solo IR
 5. **Trazabilidad requirement → rule → net** (no encontrada en SKiDL ni atopile)
-6. **Caso de estudio honesto**: sub-circuito real de Sunrise (11 componentes, 16 nets), no inventado
+6. **Caso de estudio honesto**: sub-circuito real (11 componentes, 16 nets), no inventado
 7. **Experimento de generabilidad medido**: 2/5 en este test, lo cual es un dato útil para la comunidad
 
 ### 4.2 Reposicionamiento del paper
@@ -152,7 +152,7 @@ El paper debe cambiar de tono:
 
 **Antes (sobrevendido):** "SchematicFlow reduces capture time by 61% with 92.9% LLM accuracy"
 
-**Ahora (honesto y publicable):** "SunriseHDL: a YAML-based hardware description language with electrical rule checker for code-driven PCB design. Experimental validation on a wearable biosensor sub-circuit demonstrates the language's expressiveness and the compiler's ability to detect semantic errors. A controlled generability test reveals that direct LLM generation without retrieval augmentation produces 64% pin-table accuracy, motivating future work on datasheet-grounded RAG."
+**Ahora (honesto y publicable):** "hdl_project: a YAML-based hardware description language with electrical rule checker for code-driven PCB design. Experimental validation on a wearable biosensor sub-circuit demonstrates the language's expressiveness and the compiler's ability to detect semantic errors. A controlled generability test reveals that direct LLM generation without retrieval augmentation produces 64% pin-table accuracy, motivating future work on datasheet-grounded RAG."
 
 Esa es publicable en IEEE Access. La anterior, no.
 
@@ -169,7 +169,7 @@ Esa es publicable en IEEE Access. La anterior, no.
 | Importar a Altium real y validar | 2 días | Antes del paper |
 | Implementar Datasheet Agent con RAG real (Octopart + datasheet PDFs) | 3 semanas | Para experimento LLM |
 | Re-correr el experimento de generabilidad con LLM + RAG, medir improvement | 3 días | Para sección Results |
-| Hacer un caso de estudio más grande (ej. Sunrise completo, ~50 componentes) | 1 semana | Para Results |
+| Hacer un caso de estudio más grande (ej. diseño completo, ~50 componentes) | 1 semana | Para Results |
 
 Total: **6-7 semanas** para tener un paper de IEEE Access defendible. Es mucho menos que escribir un position paper hoy y otro paper "real" después.
 

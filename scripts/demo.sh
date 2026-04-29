@@ -8,7 +8,7 @@ echo "============================================================"
 echo
 
 echo "[1] Compiling the example design..."
-python -m hdl_project hdl_project/examples/sunrise_afe_i2c.yaml ./build
+python -m hdl_project hdl_project/examples/afe_i2c.yaml ./build
 echo
 
 echo "[2] Running Saturn formula validation suite..."
@@ -20,10 +20,10 @@ python tests/test_artifacts.py ./build | tail -3
 echo
 
 echo "[4] Inspecting auto-derived rules..."
-echo "    First 3 derived rules from sunrise_afe_i2c_rules.json:"
+echo "    First 3 derived rules from afe_i2c_rules.json:"
 python -c "
 import json
-rules = json.load(open('build/sunrise_afe_i2c_rules.json'))
+rules = json.load(open('build/afe_i2c_rules.json'))
 for r in rules[:3]:
     print(f\"  - {r['rule_id']:30s} = {r['value_mm']:>8.3f} {r['unit']}\")
     print(f\"    standard: {r['standard']}\")

@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to SunriseHDL will be documented in this file.
+All notable changes to hdl_project will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/).
@@ -8,7 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 ## [0.1.0] - 2026-04-26
 
 ### Added
-- Initial release of the SunriseHDL language and compiler
+- Initial release of the hdl_project language and compiler
 - YAML-based schematic-as-code language with 15 primitives
 - 11 strict pin types with ERC enforcement (digital_in/out/bidir, analog_in/out, power_in/out, ground, passive, nc, open_collector)
 - 13-rule electrical rule checker (ERC) covering pin compatibility, NC connections, open-collector pull-ups, power tree consistency, requirements coverage, orphan components, and differential pair existence
@@ -34,10 +34,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
   Designer (.PrjPcb, .OutJob, Protel .NET, DelphiScripts for .RUL and stackup)
 - Production BOM CSV with grouping by MPN and manufacturer detection
 - Requirements traceability report (markdown + JSON) for IEC 62304 / FDA audit
-- CLI entry point: `python -m sunrisehdl <input.yaml> <output_dir>`
+- CLI entry point: `python -m hdl_project <input.yaml> <output_dir>`
 - 36/37 IPC formula validation tests passing (97%)
 - 47/47 generated artifact format validation tests passing
-- Example design: Sunrise wearable AFE + I²C subsystem (11 components, 16 nets)
+- Example design: wearable AFE + I²C subsystem (11 components, 16 nets)
 - Documentation: language spec, validation report, automation map, Altium
   workflow guide, Saturn integration report
 

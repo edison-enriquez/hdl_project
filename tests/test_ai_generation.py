@@ -11,7 +11,7 @@ Test methodology:
   pull-ups. Use 1.8V supply. Include requirements traceability."
 
   We then compare the generated artifact against the human-authored ground
-  truth (sunrise_afe_i2c.yaml) along these axes:
+  truth (afe_i2c.yaml) along these axes:
 
   1. Syntactic validity (parses without error)
   2. Schema validity (passes all required fields)
@@ -93,8 +93,8 @@ def main():
     print("AI Generability Test for hdl_project")
     print("=" * 70)
 
-    gt = HERE / "sunrise_afe_i2c.yaml"
-    ai = HERE / "sunrise_afe_i2c_AI.yaml"
+    gt = HERE / "afe_i2c.yaml"
+    ai = HERE / "afe_i2c_AI.yaml"
 
     if not ai.exists():
         print(f"\n[!] AI-generated file {ai.name} not found.")

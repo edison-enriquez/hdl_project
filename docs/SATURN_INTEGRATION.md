@@ -1,4 +1,4 @@
-# Saturn PCB → SunriseHDL: integración completa
+# Saturn PCB → hdl_project: integración completa
 
 **Fecha:** 26 abril 2026
 **Status:** 36/37 fórmulas validadas, pipeline end-to-end con trazabilidad completa
@@ -7,7 +7,7 @@
 
 ## 1. Lo que se logró
 
-Reimplementé las **15 calculadoras críticas** de Saturn PCB Toolkit en Python puro (`saturn_calc.py`, ~470 LOC, sin dependencias) y las integré con SunriseHDL para que **las reglas de diseño se calculen automáticamente** desde:
+Reimplementé las **15 calculadoras críticas** de Saturn PCB Toolkit en Python puro (`saturn_calc.py`, ~470 LOC, sin dependencias) y las integré con hdl_project para que **las reglas de diseño se calculen automáticamente** desde:
 
 - El stackup PCB declarado
 - Los requirements del proyecto
@@ -48,7 +48,7 @@ Cada regla generada lleva trazabilidad explícita al estándar IPC y al requirem
 ## 3. Pipeline integrado (end-to-end)
 
 ```
-$ python build_all_v2.py sunrise_afe_i2c.yaml output_v2
+$ python build_all_v2.py afe_i2c.yaml output_v2
 
 [1/7] Parsing... 11 components, 16 nets, 5 requirements
 [2/7] ERC... 0 errors, 17 warnings
@@ -64,7 +64,7 @@ $ python build_all_v2.py sunrise_afe_i2c.yaml output_v2
 [7/7] Total: 33.5 KB across 11 files
 ```
 
-### Highlights de las reglas auto-derivadas para Sunrise:
+### Highlights de las reglas auto-derivadas:
 
 | Regla | Valor | Estándar | Origen |
 |---|---|---|---|
@@ -82,7 +82,7 @@ $ python build_all_v2.py sunrise_afe_i2c.yaml output_v2
 
 ### 4.1 Trazabilidad médica/regulada (IEC 62304 / FDA)
 
-Cada regla en `sunrise_afe_i2c_rules.json` lleva:
+Cada regla en `afe_i2c_rules.json` lleva:
 
 ```json
 {
@@ -145,7 +145,7 @@ Después de este sprint:
 
 ### Comparación final con el ecosistema
 
-| Característica | atopile | SKiDL | JITX | Saturn PCB | **SunriseHDL** |
+| Característica | atopile | SKiDL | JITX | Saturn PCB | **hdl_project** |
 |---|---|---|---|---|---|
 | Code-driven schematic | ✅ | ✅ | ✅ | ❌ | ✅ |
 | IPC-2221 trace width auto | ❌ | ❌ | parcial | ✅ (manual UI) | **✅ (auto from BOM)** |
@@ -155,7 +155,7 @@ Después de este sprint:
 | Requirements traceability | ❌ | ❌ | ❌ | ❌ | **✅ único** |
 | Altium DelphiScript output | ❌ | ❌ | ❌ | ❌ | **✅ único** |
 
-**SunriseHDL es ahora el único framework que combina las tres dimensiones críticas: code-driven design + auto-derived rules from IPC standards + full requirements traceability + Altium native output.** Eso es defendible en IEEE T-CAD como contribución original.
+**hdl_project es ahora el único framework que combina las tres dimensiones críticas: code-driven design + auto-derived rules from IPC standards + full requirements traceability + Altium native output.** Eso es defendible en IEEE T-CAD como contribución original.
 
 ---
 
@@ -167,7 +167,7 @@ Para la siguiente iteración del paper:
 
 1. **Validación industrial**: probar los `.PrjPcb` y `.pas` en Altium 24 real (~3 días)
 2. **Extensión de fórmulas**: agregar Hammerstad-Jensen para mayor precisión vs IPC-2141 (1 día)
-3. **Caso completo Sunrise**: cuando el schematic esté listo, escalar de 11 a ~50 componentes (1 semana)
+3. **Caso de estudio completo**: cuando el schematic esté listo, escalar de 11 a ~50 componentes (1 semana)
 4. **Comparación con field solver**: validar las impedancias contra HyperLynx o Polar SI9000 (~2 días)
 
 Total: **2 semanas** para llegar a paper IEEE T-CAD-grade con datos reproducibles, métricas reales, y validación cruzada contra herramientas industriales.

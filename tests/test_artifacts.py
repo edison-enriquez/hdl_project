@@ -10,7 +10,7 @@ import sys
 import os
 
 # Output dir can be passed via env or argv, defaults to ./build
-PROJECT = os.environ.get("HDL_PROJECT_PROJECT_NAME", "sunrise_afe_i2c")
+PROJECT = os.environ.get("HDL_PROJECT_PROJECT_NAME", "afe_i2c")
 OUT = Path(os.environ.get("HDL_PROJECT_BUILD_DIR",
            sys.argv[1] if len(sys.argv) > 1 else "build"))
 

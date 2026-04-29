@@ -1,4 +1,4 @@
-# SunriseHDL → Altium: cobertura completa de archivos automatizables
+# hdl_project → Altium: cobertura completa de archivos automatizables
 
 **Fecha:** 26 abril 2026
 **Status:** prototipo funcional con 8 emisores, 47 validaciones automáticas pasando
@@ -7,21 +7,21 @@
 
 ## 1. Lo que se logró ejecutar de verdad
 
-Pipeline end-to-end ejecutado en el sub-circuito real de Sunrise (11 componentes, 16 nets, 5 requirements, 5 design rules, 4 net classes):
+Pipeline end-to-end ejecutado en el sub-circuito real (11 componentes, 16 nets, 5 requirements, 5 design rules, 4 net classes):
 
 ```
-$ python build_all.py sunrise_afe_i2c.yaml output_full
+$ python build_all.py afe_i2c.yaml output_full
 [1/6] Parsing... ✓ 11 components, 16 nets, 4 power nets
 [2/6] Running ERC... 0 errors, 17 warnings
 [3/6] Emitting netlists... ✓ KiCad + Protel
 [4/6] Emitting traceability report... ✓ markdown
 [5/6] Emitting Altium artifacts...
-      ✓ sunrise_afe_i2c.PrjPcb              (1.7 KB)
-      ✓ sunrise_afe_i2c.OutJob              (1.4 KB)
-      ✓ build_rules_sunrise_afe_i2c.pas     (3.8 KB)
-      ✓ build_stackup_sunrise_afe_i2c.pas   (2.2 KB)
-      ✓ sunrise_afe_i2c.kicad_pro           (4.0 KB)
-      ✓ sunrise_afe_i2c_BOM.csv             (0.7 KB)
+      ✓ afe_i2c.PrjPcb              (1.7 KB)
+      ✓ afe_i2c.OutJob              (1.4 KB)
+      ✓ build_rules_afe_i2c.pas     (3.8 KB)
+      ✓ build_stackup_afe_i2c.pas   (2.2 KB)
+      ✓ afe_i2c.kicad_pro           (4.0 KB)
+      ✓ afe_i2c_BOM.csv             (0.7 KB)
 [6/6] Validation complete: 47/47 checks passing
 ```
 
@@ -98,7 +98,7 @@ El IR captura conectividad pero **no coordenadas de placement**. Después del ne
 
 ### 4.2 Routing del PCB
 
-Idem: el IR no contiene rutas de cobre. El autorouter de Altium o un humano hace esto después del netlist import. SunriseHDL provee las **reglas** que el router obedece (clearance, width, length match), pero no las traces.
+Idem: el IR no contiene rutas de cobre. El autorouter de Altium o un humano hace esto después del netlist import. hdl_project provee las **reglas** que el router obedece (clearance, width, length match), pero no las traces.
 
 ### 4.3 Simulaciones SI/PI con field solver
 
@@ -108,7 +108,7 @@ El `.kicad_pro` y los DelphiScripts declaran target impedance (90Ω diff pair, 5
 
 ## 5. Comparación honesta vs. atopile / SKiDL / JITX
 
-| Característica | atopile | SKiDL | JITX | **SunriseHDL** |
+| Característica | atopile | SKiDL | JITX | **hdl_project** |
 |---|---|---|---|---|
 | Sintaxis legible por LLM | DSL custom | Python | Stanza DSL | **YAML (estándar)** |
 | KiCad netlist | ✅ | ✅ | ✅ | ✅ |
@@ -122,7 +122,7 @@ El `.kicad_pro` y los DelphiScripts declaran target impedance (90Ω diff pair, 5
 | Requirements traceability | ❌ | ❌ | ❌ | **✅** |
 | ERC con 13+ reglas | ✅ | parcial | ✅ | **✅** |
 
-**SunriseHDL es la única herramienta que automatiza el flujo Altium completo desde código.** Esto tiene valor genuino — y es defendible en un paper IEEE Access.
+**hdl_project es la única herramienta que automatiza el flujo Altium completo desde código.** Esto tiene valor genuino — y es defendible en un paper IEEE Access.
 
 ---
 
@@ -148,7 +148,7 @@ El netlist Protel sigue el spec, pero Altium tiene casos edge — pin numbers qu
 
 ## 7. Próximo paso real
 
-El bloqueador para escribir el paper definitivo es **probar en Altium 24 instalado**. Tienes Altium en tu setup local (lo usas para Project Sunrise). Si me confirmas que puedes correr los archivos generados en tu instalación, puedo ayudarte a:
+El bloqueador para escribir el paper definitivo es **probar en Altium 24 instalado**. Tienes Altium en tu setup local (lo usas para hdl_project). Si me confirmas que puedes correr los archivos generados en tu instalación, puedo ayudarte a:
 
 1. Hacer un test plan estructurado para cada archivo
 2. Ajustar los emisores según los errores reales que encuentre Altium
