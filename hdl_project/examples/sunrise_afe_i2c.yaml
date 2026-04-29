@@ -1,0 +1,367 @@
+project:
+  name: sunrise_afe_i2c
+  description: |
+    Project Sunrise — AFE + I2C peripheral subsystem.
+    Subset of the full wearable: MAX86178 PPG/ECG AFE on SPI0 plus four I2C
+    peripherals (BMP390 baro, OPT4001 ALS, MAX30208 skin-temp, DRV2605L haptic).
+    Powered from 1.8V (digital I/O) and 3.3V (AFE analog).
+
+requirements:
+  - id: REQ-PWR-001
+    description: |
+      AFE analog supply must be 3.3V ±3% under 50mA load
+      (MAX86178 datasheet, AVDD spec).
+    derives:
+      - "+3V3_A"
+      - rule_supply_3v3
+
+  - id: REQ-PWR-002
+    description: |
+      Digital I/O supply must be 1.8V ±5% (Nordic nRF54L15 VIO domain
+      shared with all I2C peripherals).
+    derives:
+      - "+1V8"
+      - rule_supply_1v8
+
+  - id: REQ-SIG-001
+    description: |
+      I2C bus pull-ups required on SDA and SCL (4.7kohm to 1.8V) — bus
+      shared by 4 peripherals at 400kHz Fast Mode.
+    derives:
+      - I2C_SDA
+      - I2C_SCL
+
+  - id: REQ-SIG-002
+    description: |
+      SPI0 to MAX86178 must support 10MHz clock with controlled clearance
+      to avoid crosstalk with I2C lines.
+    derives:
+      - rule_spi0_clearance
+
+  - id: REQ-MED-001
+    description: |
+      All I2C peripherals must share single bus to minimize MCU pin count
+      (FCC Part 15 SAR considerations, smaller PCB footprint).
+    derives:
+      - I2C_SDA
+      - I2C_SCL
+
+components:
+  # ---- AFE: MAX86178 ----
+  - refdes: U2
+    mpn: MAX86178GENZ+
+    value: MAX86178
+    footprint: Maxim:WLP-30_2.524x2.524mm_P0.4mm
+    pins:
+      "1":  {name: AVDD,    type: power_in}
+      "2":  {name: AGND,    type: ground}
+      "3":  {name: DVDD,    type: power_in}
+      "4":  {name: DGND,    type: ground}
+      "5":  {name: SDA,     type: digital_bidir}
+      "6":  {name: SCL,     type: digital_in}
+      "7":  {name: SPI_CS,  type: digital_in}
+      "8":  {name: SPI_SCK, type: digital_in}
+      "9":  {name: SPI_SDI, type: digital_in}
+      "10": {name: SPI_SDO, type: digital_out}
+      "11": {name: INT,     type: open_collector}
+      "12": {name: GPIO1,   type: digital_bidir}
+      "13": {name: ECG_INP, type: analog_in}
+      "14": {name: ECG_INN, type: analog_in}
+      "15": {name: LED_DRV1, type: analog_out}
+      "16": {name: LED_DRV2, type: analog_out}
+      "17": {name: PD1,     type: analog_in}
+      "18": {name: PD2,     type: analog_in}
+
+  # ---- I2C peripherals ----
+  - refdes: U4
+    mpn: BMP390
+    value: BMP390
+    footprint: Bosch:LGA-10_2x2mm_P0.5mm
+    pins:
+      "1": {name: VDDIO, type: power_in}
+      "2": {name: SCK,   type: digital_in}
+      "3": {name: SDI,   type: digital_bidir}
+      "4": {name: SDO,   type: digital_in}
+      "5": {name: CSB,   type: digital_in}
+      "6": {name: GND,   type: ground}
+      "7": {name: GND2,  type: ground}
+      "8": {name: VDD,   type: power_in}
+      "9": {name: INT,   type: digital_out}
+      "10": {name: NC,   type: nc}
+
+  - refdes: U5
+    mpn: OPT4001
+    value: OPT4001
+    footprint: TI:WSON-6_2x2mm_P0.65mm
+    pins:
+      "1": {name: SDA,   type: digital_bidir}
+      "2": {name: GND,   type: ground}
+      "3": {name: ADDR,  type: digital_in}
+      "4": {name: VDD,   type: power_in}
+      "5": {name: SCL,   type: digital_in}
+      "6": {name: INT,   type: open_collector}
+
+  - refdes: U6
+    mpn: MAX30208C
+    value: MAX30208
+    footprint: Maxim:LGA-8_2x2mm_P0.5mm
+    pins:
+      "1": {name: VDD,   type: power_in}
+      "2": {name: SCL,   type: digital_in}
+      "3": {name: SDA,   type: digital_bidir}
+      "4": {name: GPIO0, type: digital_bidir}
+      "5": {name: GPIO1, type: digital_bidir}
+      "6": {name: GND,   type: ground}
+      "7": {name: GND2,  type: ground}
+      "8": {name: VDD2,  type: power_in}
+
+  - refdes: U7
+    mpn: DRV2605LDGSR
+    value: DRV2605L
+    footprint: TI:VSSOP-10_3x3mm_P0.5mm
+    pins:
+      "1":  {name: REG,  type: power_out}
+      "2":  {name: GND,  type: ground}
+      "3":  {name: SCL,  type: digital_in}
+      "4":  {name: SDA,  type: digital_bidir}
+      "5":  {name: IN_TRIG, type: digital_in}
+      "6":  {name: EN,   type: digital_in}
+      "7":  {name: NC,   type: nc}
+      "8":  {name: OUT_NEG, type: analog_out}
+      "9":  {name: OUT_POS, type: analog_out}
+      "10": {name: VDD,  type: power_in}
+
+  # ---- I2C pull-ups ----
+  - refdes: R1
+    mpn: RC0402JR-074K7L
+    value: 4.7k
+    footprint: Resistor_SMD:R_0402_1005Metric
+    pins:
+      "1": {name: "1", type: passive}
+      "2": {name: "2", type: passive}
+
+  - refdes: R2
+    mpn: RC0402JR-074K7L
+    value: 4.7k
+    footprint: Resistor_SMD:R_0402_1005Metric
+    pins:
+      "1": {name: "1", type: passive}
+      "2": {name: "2", type: passive}
+
+  # ---- AFE decoupling ----
+  - refdes: C1
+    mpn: CL05A106MQ5NRNC
+    value: 10uF
+    footprint: Capacitor_SMD:C_0402_1005Metric
+    pins:
+      "1": {name: "1", type: passive}
+      "2": {name: "2", type: passive}
+
+  - refdes: C2
+    mpn: CL05B104KO5NNNC
+    value: 100nF
+    footprint: Capacitor_SMD:C_0402_1005Metric
+    pins:
+      "1": {name: "1", type: passive}
+      "2": {name: "2", type: passive}
+
+  - refdes: C3
+    mpn: CL05B104KO5NNNC
+    value: 100nF
+    footprint: Capacitor_SMD:C_0402_1005Metric
+    pins:
+      "1": {name: "1", type: passive}
+      "2": {name: "2", type: passive}
+
+  # ---- MCU stub (only the pins involved in this subsystem) ----
+  - refdes: U1
+    mpn: nRF54L15-QFAA-R7
+    value: nRF54L15
+    footprint: Nordic:QFN-48_6x6mm_P0.4mm
+    pins:
+      "1":  {name: P0_00_SCL,    type: digital_in}
+      "2":  {name: P0_01_SDA,    type: digital_bidir}
+      "3":  {name: P0_02_SPI_CS, type: digital_out}
+      "4":  {name: P0_03_SPI_SCK, type: digital_out}
+      "5":  {name: P0_04_SPI_MOSI, type: digital_out}
+      "6":  {name: P0_05_SPI_MISO, type: digital_in}
+      "7":  {name: P0_06_AFE_INT, type: digital_in}
+      "8":  {name: P0_07_BARO_INT, type: digital_in}
+      "9":  {name: P0_08_ALS_INT,  type: digital_in}
+      "48": {name: VDD_1V8,      type: power_in}
+      "47": {name: GND,          type: ground}
+
+power_nets:
+  - name: VBAT
+    nominal_v: 3.7
+    max_current_a: 0.5
+    parent: null
+  - name: "+3V3_A"
+    nominal_v: 3.3
+    max_current_a: 0.05
+    parent: VBAT
+    regulator: null  # external LDO not modeled in this subsystem
+  - name: "+1V8"
+    nominal_v: 1.8
+    max_current_a: 0.1
+    parent: VBAT
+    regulator: null
+  - name: GND
+    nominal_v: 0.0
+    max_current_a: 1.0
+    parent: null
+
+nets:
+  # I2C bus
+  - name: I2C_SDA
+    netclass: I2C_400kHz
+    connections:
+      - {refdes: U1, pin: "2"}
+      - {refdes: U2, pin: "5"}
+      - {refdes: U4, pin: "3"}
+      - {refdes: U5, pin: "1"}
+      - {refdes: U6, pin: "3"}
+      - {refdes: U7, pin: "4"}
+      - {refdes: R1, pin: "1"}
+  - name: I2C_SCL
+    netclass: I2C_400kHz
+    connections:
+      - {refdes: U1, pin: "1"}
+      - {refdes: U2, pin: "6"}
+      - {refdes: U4, pin: "2"}
+      - {refdes: U5, pin: "5"}
+      - {refdes: U6, pin: "2"}
+      - {refdes: U7, pin: "3"}
+      - {refdes: R2, pin: "1"}
+
+  # SPI0 to AFE
+  - name: SPI0_CS
+    netclass: HighSpeedDigital
+    connections:
+      - {refdes: U1, pin: "3"}
+      - {refdes: U2, pin: "7"}
+  - name: SPI0_SCK
+    netclass: HighSpeedDigital
+    connections:
+      - {refdes: U1, pin: "4"}
+      - {refdes: U2, pin: "8"}
+  - name: SPI0_MOSI
+    netclass: HighSpeedDigital
+    connections:
+      - {refdes: U1, pin: "5"}
+      - {refdes: U2, pin: "9"}
+  - name: SPI0_MISO
+    netclass: HighSpeedDigital
+    connections:
+      - {refdes: U1, pin: "6"}
+      - {refdes: U2, pin: "10"}
+
+  # Interrupts
+  - name: AFE_INT
+    netclass: LowSpeedDigital
+    connections:
+      - {refdes: U1, pin: "7"}
+      - {refdes: U2, pin: "11"}
+  - name: BARO_INT
+    netclass: LowSpeedDigital
+    connections:
+      - {refdes: U1, pin: "8"}
+      - {refdes: U4, pin: "9"}
+  - name: ALS_INT
+    netclass: LowSpeedDigital
+    connections:
+      - {refdes: U1, pin: "9"}
+      - {refdes: U5, pin: "6"}
+
+  # Power-net pin attachments (each component VDD → +1V8 or +3V3_A)
+  - name: "+1V8"
+    netclass: Power
+    connections:
+      - {refdes: U1, pin: "48"}
+      - {refdes: U2, pin: "3"}      # MAX86178 DVDD digital
+      - {refdes: U4, pin: "1"}      # BMP390 VDDIO
+      - {refdes: U4, pin: "8"}      # BMP390 VDD
+      - {refdes: U5, pin: "4"}      # OPT4001 VDD
+      - {refdes: U6, pin: "1"}      # MAX30208 VDD
+      - {refdes: U6, pin: "8"}      # MAX30208 VDD2
+      - {refdes: U7, pin: "10"}     # DRV2605L VDD
+      - {refdes: R1, pin: "2"}      # I2C SDA pull-up
+      - {refdes: R2, pin: "2"}      # I2C SCL pull-up
+      - {refdes: C2, pin: "1"}      # decoupling
+      - {refdes: C3, pin: "1"}      # decoupling
+
+  - name: "+3V3_A"
+    netclass: Power
+    connections:
+      - {refdes: U2, pin: "1"}      # MAX86178 AVDD
+      - {refdes: C1, pin: "1"}      # bulk decoupling
+
+  - name: GND
+    netclass: Power
+    connections:
+      - {refdes: U1, pin: "47"}
+      - {refdes: U2, pin: "2"}      # AGND
+      - {refdes: U2, pin: "4"}      # DGND
+      - {refdes: U4, pin: "6"}
+      - {refdes: U4, pin: "7"}
+      - {refdes: U5, pin: "2"}
+      - {refdes: U6, pin: "6"}
+      - {refdes: U6, pin: "7"}
+      - {refdes: U7, pin: "2"}
+      - {refdes: C1, pin: "2"}
+      - {refdes: C2, pin: "2"}
+      - {refdes: C3, pin: "2"}
+
+  # Pulled-down ADDR pin on OPT4001 selects I2C address
+  - name: OPT_ADDR
+    connections:
+      - {refdes: U5, pin: "3"}
+
+  # Unused DRV2605L pins
+  - name: DRV_TRIG
+    connections:
+      - {refdes: U7, pin: "5"}
+  - name: DRV_EN
+    connections:
+      - {refdes: U7, pin: "6"}
+
+net_classes:
+  - name: I2C_400kHz
+    members: [I2C_SDA, I2C_SCL]
+  - name: HighSpeedDigital
+    members: [SPI0_MOSI, SPI0_MISO, SPI0_SCK, SPI0_CS]
+  - name: LowSpeedDigital
+    members: [AFE_INT, BARO_INT, ALS_INT]
+  - name: Power
+    members: ["+1V8", "+3V3_A", VBAT, GND]
+
+design_rules:
+  - id: rule_supply_3v3
+    type: supply_net
+    scope: "InNet('+3V3_A')"
+    params:
+      tolerance_pct: 3.0
+      max_ripple_mv: 50
+  - id: rule_supply_1v8
+    type: supply_net
+    scope: "InNet('+1V8')"
+    params:
+      tolerance_pct: 5.0
+      max_ripple_mv: 30
+  - id: rule_spi0_clearance
+    type: clearance
+    scope: "InNetClass('HighSpeedDigital')"
+    params:
+      min_clearance_mm: 0.15
+  - id: rule_i2c_width
+    type: width
+    scope: "InNetClass('I2C_400kHz')"
+    params:
+      min_mm: 0.127
+      preferred_mm: 0.2
+  - id: rule_power_width
+    type: width
+    scope: "InNetClass('Power')"
+    params:
+      min_mm: 0.5
+      preferred_mm: 1.0

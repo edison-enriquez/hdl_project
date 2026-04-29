@@ -1,0 +1,260 @@
+project:
+  name: sunrise_afe_i2c_AI
+  description: |
+    Wearable health sensor I2C subsystem with PPG/ECG AFE.
+    nRF54L15 MCU + MAX86178 AFE (SPI) + four I2C sensors.
+
+# NOTE: This file simulates what an LLM would generate given only the prompt
+# "design an I2C subsystem with these parts" plus access to public datasheets.
+# Pin numbers below were generated from datasheet recall, NOT copied from the
+# ground-truth file. This is an honest test of LLM accuracy on pin assignment.
+
+requirements:
+  - id: REQ-PWR-001
+    description: 3.3V supply for AFE analog with tight tolerance
+    derives:
+      - "+3V3"
+      - rule_3v3_tolerance
+
+  - id: REQ-PWR-002
+    description: 1.8V supply for digital I/O domain
+    derives:
+      - "+1V8"
+
+  - id: REQ-I2C-001
+    description: I2C bus pull-ups required for shared 4-device bus
+    derives:
+      - I2C_SDA
+      - I2C_SCL
+
+components:
+  # MCU
+  - refdes: U1
+    mpn: nRF54L15-QFAA
+    value: nRF54L15
+    footprint: Nordic:QFN-48
+    pins:
+      "1":  {name: SCL, type: digital_out}    # AI mistake: should be bidir
+      "2":  {name: SDA, type: digital_bidir}
+      "3":  {name: SPI_CS,   type: digital_out}
+      "4":  {name: SPI_SCK,  type: digital_out}
+      "5":  {name: SPI_MOSI, type: digital_out}
+      "6":  {name: SPI_MISO, type: digital_in}
+      "7":  {name: AFE_INT,  type: digital_in}
+      "8":  {name: BARO_INT, type: digital_in}
+      "9":  {name: ALS_INT,  type: digital_in}
+      "48": {name: VDD,  type: power_in}
+      "47": {name: GND,  type: ground}
+
+  # MAX86178 PPG/ECG/BioZ AFE
+  # AI typically gets WLP-30 pin layout wrong because Maxim datasheet
+  # uses a 6x5 ball grid notation
+  - refdes: U2
+    mpn: MAX86178GENZ+
+    value: MAX86178
+    footprint: Maxim:WLP-30
+    pins:
+      "1":  {name: AVDD,    type: power_in}
+      "2":  {name: AGND,    type: ground}
+      "3":  {name: DVDD,    type: power_in}
+      "4":  {name: DGND,    type: ground}
+      "5":  {name: SDA,     type: digital_bidir}
+      "6":  {name: SCL,     type: digital_in}
+      "7":  {name: SPI_CS,  type: digital_in}
+      "8":  {name: SPI_SCK, type: digital_in}
+      "9":  {name: SPI_MOSI,type: digital_in}    # AI mistake: datasheet calls it SPI_SDI
+      "10": {name: SPI_MISO,type: digital_out}   # AI mistake: datasheet calls it SPI_SDO
+      "11": {name: INT,     type: digital_out}   # AI mistake: should be open_collector
+
+  # BMP390 — common AI mistake: confusing it with BMP388 pin order
+  - refdes: U4
+    mpn: BMP390
+    value: BMP390
+    footprint: Bosch:LGA-10
+    pins:
+      "1": {name: VDDIO, type: power_in}
+      "2": {name: SCK,   type: digital_in}
+      "3": {name: SDI,   type: digital_bidir}
+      "4": {name: SDO,   type: digital_in}
+      "5": {name: CSB,   type: digital_in}
+      "6": {name: GND,   type: ground}
+      "8": {name: VDD,   type: power_in}
+      "9": {name: INT,   type: digital_out}
+      # AI omitted pin 7 (GND2) and pin 10 (NC) — common shortcut
+
+  # OPT4001 ALS
+  - refdes: U5
+    mpn: OPT4001
+    value: OPT4001
+    footprint: TI:WSON-6
+    pins:
+      "1": {name: SDA,   type: digital_bidir}
+      "2": {name: GND,   type: ground}
+      "3": {name: ADDR,  type: digital_in}
+      "4": {name: VDD,   type: power_in}
+      "5": {name: SCL,   type: digital_in}
+      "6": {name: INT,   type: open_collector}
+
+  # MAX30208 skin temp
+  - refdes: U6
+    mpn: MAX30208
+    value: MAX30208
+    footprint: Maxim:LGA-8
+    pins:
+      "1": {name: VDD,   type: power_in}
+      "2": {name: SCL,   type: digital_in}
+      "3": {name: SDA,   type: digital_bidir}
+      "4": {name: GPIO0, type: digital_bidir}
+      "5": {name: GPIO1, type: digital_bidir}
+      "6": {name: GND,   type: ground}
+      "8": {name: VDD2,  type: power_in}
+      # AI omitted pin 7 (GND2) — same shortcut as BMP390
+
+  # DRV2605L haptic driver
+  - refdes: U7
+    mpn: DRV2605L
+    value: DRV2605L
+    footprint: TI:VSSOP-10
+    pins:
+      "1":  {name: REG,  type: power_out}
+      "2":  {name: GND,  type: ground}
+      "3":  {name: SCL,  type: digital_in}
+      "4":  {name: SDA,  type: digital_bidir}
+      "5":  {name: TRIG, type: digital_in}
+      "6":  {name: EN,   type: digital_in}
+      "8":  {name: OUTN, type: analog_out}
+      "9":  {name: OUTP, type: analog_out}
+      "10": {name: VDD,  type: power_in}
+
+  # I2C pull-ups
+  - refdes: R1
+    mpn: 4.7k_0402
+    value: 4.7k
+    footprint: R_0402
+    pins:
+      "1": {name: "1", type: passive}
+      "2": {name: "2", type: passive}
+
+  - refdes: R2
+    mpn: 4.7k_0402
+    value: 4.7k
+    footprint: R_0402
+    pins:
+      "1": {name: "1", type: passive}
+      "2": {name: "2", type: passive}
+
+  # AFE decoupling caps — AI generated only 2 instead of 3
+  - refdes: C1
+    mpn: 10uF_0402
+    value: 10uF
+    footprint: C_0402
+    pins:
+      "1": {name: "1", type: passive}
+      "2": {name: "2", type: passive}
+
+  - refdes: C2
+    mpn: 100nF_0402
+    value: 100nF
+    footprint: C_0402
+    pins:
+      "1": {name: "1", type: passive}
+      "2": {name: "2", type: passive}
+
+power_nets:
+  - name: VBAT
+    nominal_v: 3.7
+    max_current_a: 0.5
+  - name: "+3V3"               # AI mistake: should be "+3V3_A" to differentiate analog
+    nominal_v: 3.3
+    max_current_a: 0.05
+    parent: VBAT
+  - name: "+1V8"
+    nominal_v: 1.8
+    max_current_a: 0.1
+    parent: VBAT
+  - name: GND
+    nominal_v: 0.0
+    max_current_a: 1.0
+
+nets:
+  # I2C
+  - name: I2C_SDA
+    netclass: I2C
+    connections:
+      - {refdes: U1, pin: "2"}
+      - {refdes: U2, pin: "5"}
+      - {refdes: U4, pin: "3"}
+      - {refdes: U5, pin: "1"}
+      - {refdes: U6, pin: "3"}
+      - {refdes: U7, pin: "4"}
+      - {refdes: R1, pin: "1"}
+  - name: I2C_SCL
+    netclass: I2C
+    connections:
+      - {refdes: U1, pin: "1"}
+      - {refdes: U2, pin: "6"}
+      - {refdes: U4, pin: "2"}
+      - {refdes: U5, pin: "5"}
+      - {refdes: U6, pin: "2"}
+      - {refdes: U7, pin: "3"}
+      - {refdes: R2, pin: "1"}
+
+  # SPI
+  - name: SPI_CS
+    connections:
+      - {refdes: U1, pin: "3"}
+      - {refdes: U2, pin: "7"}
+  - name: SPI_SCK
+    connections:
+      - {refdes: U1, pin: "4"}
+      - {refdes: U2, pin: "8"}
+  - name: SPI_MOSI
+    connections:
+      - {refdes: U1, pin: "5"}
+      - {refdes: U2, pin: "9"}
+  - name: SPI_MISO
+    connections:
+      - {refdes: U1, pin: "6"}
+      - {refdes: U2, pin: "10"}
+
+  # Interrupts — AI forgot ALS_INT (open-collector pull-up for OPT4001)
+  - name: AFE_INT
+    connections:
+      - {refdes: U1, pin: "7"}
+      - {refdes: U2, pin: "11"}
+  - name: BARO_INT
+    connections:
+      - {refdes: U1, pin: "8"}
+      - {refdes: U4, pin: "9"}
+
+  # Power attachments
+  - name: "+1V8"
+    connections:
+      - {refdes: U1, pin: "48"}
+      - {refdes: U2, pin: "3"}
+      - {refdes: U4, pin: "1"}
+      - {refdes: U4, pin: "8"}
+      - {refdes: U5, pin: "4"}
+      - {refdes: U6, pin: "1"}
+      - {refdes: U6, pin: "8"}
+      - {refdes: U7, pin: "10"}
+      - {refdes: R1, pin: "2"}
+      - {refdes: R2, pin: "2"}
+      - {refdes: C2, pin: "1"}
+
+  - name: "+3V3"
+    connections:
+      - {refdes: U2, pin: "1"}
+      - {refdes: C1, pin: "1"}
+
+  - name: GND
+    connections:
+      - {refdes: U1, pin: "47"}
+      - {refdes: U2, pin: "2"}
+      - {refdes: U2, pin: "4"}
+      - {refdes: U4, pin: "6"}
+      - {refdes: U5, pin: "2"}
+      - {refdes: U6, pin: "6"}
+      - {refdes: U7, pin: "2"}
+      - {refdes: C1, pin: "2"}
+      - {refdes: C2, pin: "2"}

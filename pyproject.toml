@@ -1,0 +1,54 @@
+[build-system]
+requires = ["setuptools>=61.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hdl_project"
+version = "0.1.0"
+description = "Schematic-as-code language with IPC auto-derivation, requirements traceability, and Altium/KiCad emission"
+readme = "README.md"
+authors = [
+    {name = "Edison E. Enriquez-Calpa", email = "edison.enriquez@correounivalle.edu.co"}
+]
+license = {text = "MIT"}
+requires-python = ">=3.10"
+keywords = [
+    "pcb", "schematic", "altium", "kicad", "ipc-2221", "ipc-2141",
+    "hardware-design", "schematic-as-code", "saturn-pcb", "eda"
+]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Manufacturing",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Electronic Design Automation (EDA)",
+]
+dependencies = [
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.0",
+    "pytest-cov>=4.0",
+]
+
+[project.urls]
+Homepage      = "https://github.com/efe-edgeai/hdl_project"
+Documentation = "https://github.com/efe-edgeai/hdl_project#readme"
+Repository    = "https://github.com/efe-edgeai/hdl_project"
+Issues        = "https://github.com/efe-edgeai/hdl_project/issues"
+
+[project.scripts]
+hdl_project = "hdl_project.__main__:main"
+
+[tool.setuptools.packages.find]
+include = ["hdl_project*"]
+
+[tool.setuptools.package-data]
+hdl_project = ["examples/*.yaml"]
